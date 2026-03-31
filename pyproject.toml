@@ -1,0 +1,36 @@
+# Editable install (matches other Software_Projects Python setups):
+#   python3 -m venv .venv
+#   source .venv/bin/activate   # Windows: .venv\Scripts\activate
+#   pip install -e ".[dev]"
+#
+# Streamlit:
+#   streamlit run app.py
+#
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "the-bootstrap-method"
+version = "0.1.0"
+description = "Bootstrap approach aircraft performance (fixed-pitch); Streamlit UI and core calculators"
+requires-python = ">=3.11"
+dependencies = [
+    "streamlit>=1.28",
+    "pandas>=2.0",
+    "openpyxl>=3.1.0",
+    "xlrd==1.2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["bootstrap_method*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
