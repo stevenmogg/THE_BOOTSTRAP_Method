@@ -16,3 +16,7 @@ data/*.db
 
 # Local Streamlit cache
 .streamlit/
+
+# Excel lock files
+~$*.xlsx
+~$*.xls
