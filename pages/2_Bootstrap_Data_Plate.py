@@ -15,6 +15,7 @@ from bootstrap_method.persistence import (
     update_aircraft_bdp,
     update_aircraft_flight_test_json,
 )
+from streamlit_app.glossary import tip
 from streamlit_app.session import get_db_connection, init_session_state, render_aircraft_sidebar
 
 st.set_page_config(page_title="Bootstrap Data Plate", layout="wide")
@@ -23,6 +24,10 @@ init_session_state()
 render_aircraft_sidebar()
 
 st.header("Bootstrap Data Plate")
+st.caption(
+    "Values below load from the database for the active aircraft. **Save BDP** writes them back — "
+    "**V-speeds** and **Performance** use only saved data, not unsaved edits."
+)
 
 if st.session_state.aircraft_id is None:
     st.warning("Choose an aircraft in the sidebar or create one on **Aircraft**.")
@@ -41,24 +46,36 @@ if not row:
 
 st.caption(f"Editing: **{row['name']}** ({row.get('tail_number') or '—'})")
 
-def num(label: str, key: str, value: float | None):
-    return st.number_input(label, value=float(value) if value is not None else 0.0, format="%.6g", key=key)
+# Widget keys must include aircraft_id: Streamlit ignores `value=` when a key already exists,
+# so switching active aircraft would otherwise keep the previous aircraft's field values.
+_aid = st.session_state.aircraft_id
+
+
+def num(label: str, field: str, value: float | None, help_key: str):
+    return st.number_input(
+        label,
+        value=float(value) if value is not None else 0.0,
+        format="%.6g",
+        key=f"bdp_{_aid}_{field}",
+        help=tip(help_key),
+    )
 
 c1, c2 = st.columns(2)
 with c1:
-    s = num("Wing area S (ft²)", "s", row["wing_area_s_ft2"])
-    b = num("Wing span B (ft)", "b", row["wing_span_b_ft"])
-    p0 = num("Rated power P₀ (hp)", "p0", row["rated_power_p0_hp"])
-    n0 = num("Rated engine speed N₀ (RPM)", "n0", row["rated_speed_n0_rpm"])
-    d = num("Propeller diameter d (ft)", "d", row["prop_diameter_d_ft"])
+    s = num("Wing area S (ft²)", "s", row["wing_area_s_ft2"], "S")
+    b = num("Wing span B (ft)", "b", row["wing_span_b_ft"], "B")
+    p0 = num("Rated power P₀ (hp)", "p0", row["rated_power_p0_hp"], "P0")
+    n0 = num("Rated engine speed N₀ (RPM)", "n0", row["rated_speed_n0_rpm"], "N0")
+    d = num("Propeller diameter d (ft)", "d", row["prop_diameter_d_ft"], "d")
 with c2:
-    cd0 = num("Parasite drag coefficient CD₀", "cd0", row["parasite_cd0"])
-    e = num("Oswald efficiency e", "e", row["efficiency_e"])
-    m = num("Prop polar slope m", "m", row["prop_polar_slope_m"])
-    bpol = num("Prop polar intercept b", "bpol", row["prop_polar_intercept_b"])
+    cd0 = num("Parasite drag coefficient CD₀", "cd0", row["parasite_cd0"], "CD0")
+    e = num("Oswald efficiency e", "e", row["efficiency_e"], "e")
+    m = num("Prop polar slope m", "m", row["prop_polar_slope_m"], "m")
+    bpol = num("Prop polar intercept b", "bpol", row["prop_polar_intercept_b"], "b")
 
 if s > 0 and b > 0:
     st.metric("Aspect ratio (derived)", f"{b**2 / s:.4f}")
+    st.caption(f"AR help: {tip('AR')}")
 
 if st.button("Save BDP"):
     update_aircraft_bdp(
@@ -91,7 +108,9 @@ if not ft:
         "or paste JSON below (keys `climb` / `glide` with weight, PA top/bottom, OAT °F, KCAS, delta_t_s; "
         "optional `tapeline_delta_h_override_ft` per segment matches bootstp1 P17/P25 when ≠ |ΔPA|)."
     )
-    raw_json = st.text_area("Flight-test JSON (optional)", value="", height=120, key="ft_json_paste")
+    raw_json = st.text_area(
+        "Flight-test JSON (optional)", value="", height=120, key=f"ft_json_paste_{_aid}"
+    )
     if st.button("Store flight-test JSON"):
         try:
             parsed = json.loads(raw_json) if raw_json.strip() else None

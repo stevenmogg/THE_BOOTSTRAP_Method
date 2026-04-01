@@ -7,6 +7,7 @@ import streamlit as st
 
 from bootstrap_method.kias import kias_to_kcas
 from bootstrap_method.persistence import get_kias_pairs, replace_kias_calibration
+from streamlit_app.glossary import tip
 from streamlit_app.session import default_sqlite_path_str, get_db_connection, init_session_state, render_aircraft_sidebar
 
 st.set_page_config(page_title="KIAS calibration", layout="wide")
@@ -30,7 +31,8 @@ st.caption(
     f"Database: `{st.session_state.get('sqlite_path', default_sqlite_path_str())}` — change path on **Settings**."
 )
 
-pairs = get_kias_pairs(conn, st.session_state.aircraft_id)
+aid = st.session_state.aircraft_id
+pairs = get_kias_pairs(conn, aid)
 df = pd.DataFrame(pairs, columns=["KIAS", "KCAS"]) if pairs else pd.DataFrame({"KIAS": [], "KCAS": []})
 
 st.markdown("Edit knots below (sorted **KIAS** required for interpolation). Use **Add row** in the editor or append rows.")
@@ -38,7 +40,11 @@ edited = st.data_editor(
     df,
     num_rows="dynamic",
     width="stretch",
-    key="kias_editor",
+    column_config={
+        "KIAS": st.column_config.NumberColumn("KIAS", help=tip("KIAS"), format="%.2f"),
+        "KCAS": st.column_config.NumberColumn("KCAS", help=tip("KCAS"), format="%.2f"),
+    },
+    key=f"kias_editor_{aid}",
 )
 
 c1, c2 = st.columns(2)
@@ -60,16 +66,16 @@ with c1:
             elif rows != sorted(rows, key=lambda t: t[0]):
                 st.error("Save requires rows sorted by increasing KIAS (reorder the table).")
             elif not rows:
-                replace_kias_calibration(conn, st.session_state.aircraft_id, [])
+                replace_kias_calibration(conn, aid, [])
                 st.success("Cleared calibration.")
                 st.rerun()
             else:
-                replace_kias_calibration(conn, st.session_state.aircraft_id, rows)
+                replace_kias_calibration(conn, aid, rows)
                 st.success("Saved.")
                 st.rerun()
 
 with c2:
-    test_kias = st.number_input("Test KIAS", value=60.0, step=1.0)
+    test_kias = st.number_input("Test KIAS", value=60.0, step=1.0, help=tip("KIAS"), key=f"kias_test_{aid}")
     if st.button("Preview KCAS"):
         try:
             pr = []

@@ -18,6 +18,10 @@ _APP_SETTING_DEFAULTS: dict[str, float] = {
     "engine_dropoff_c": ENGINE_DROPOFF_C,
 }
 
+_PERF_KCAS_MIN_DEFAULT = 50.0
+_PERF_KCAS_MAX_DEFAULT = 120.0
+_PERF_KCAS_STEP_DEFAULT = 3.0
+
 
 def connect(path: str | Path) -> sqlite3.Connection:
     path = Path(path)
@@ -149,6 +153,42 @@ def update_aircraft_flight_test_json(
     conn.commit()
 
 
+def get_aircraft_perf_kcas_sweep(conn: sqlite3.Connection, aircraft_id: int) -> tuple[float, float, float]:
+    """Per-aircraft defaults for Performance-vs-speed KCAS sweep."""
+    row = get_aircraft_row(conn, aircraft_id)
+    if not row:
+        return (_PERF_KCAS_MIN_DEFAULT, _PERF_KCAS_MAX_DEFAULT, _PERF_KCAS_STEP_DEFAULT)
+    k0 = row.get("perf_kcas_min")
+    k1 = row.get("perf_kcas_max")
+    ks = row.get("perf_kcas_step")
+    try:
+        out0 = float(k0) if k0 is not None else _PERF_KCAS_MIN_DEFAULT
+        out1 = float(k1) if k1 is not None else _PERF_KCAS_MAX_DEFAULT
+        outs = float(ks) if ks is not None else _PERF_KCAS_STEP_DEFAULT
+    except (TypeError, ValueError):
+        return (_PERF_KCAS_MIN_DEFAULT, _PERF_KCAS_MAX_DEFAULT, _PERF_KCAS_STEP_DEFAULT)
+    if outs <= 0:
+        outs = _PERF_KCAS_STEP_DEFAULT
+    return (out0, out1, outs)
+
+
+def update_aircraft_perf_kcas_sweep(
+    conn: sqlite3.Connection, aircraft_id: int, *, kcas_min: float, kcas_max: float, kcas_step: float
+) -> None:
+    conn.execute(
+        """
+        UPDATE aircraft
+        SET perf_kcas_min = ?,
+            perf_kcas_max = ?,
+            perf_kcas_step = ?,
+            updated_at = datetime('now')
+        WHERE id = ?
+        """,
+        (float(kcas_min), float(kcas_max), float(kcas_step), aircraft_id),
+    )
+    conn.commit()
+
+
 def update_aircraft_bdp(conn: sqlite3.Connection, aircraft_id: int, **kwargs: float | None) -> None:
     """Update BDP columns; keys use DB names: wing_area_s_ft2, rated_power_p0_hp, etc."""
     col_map = {
@@ -207,23 +247,61 @@ def aircraft_label(row: dict[str, Any] | None) -> str:
     return f"{row.get('name', '?')} ({tail})"
 
 
+# Aircraft row columns required for BootstrapDataPlate (SQLite aircraft table).
+BDP_SCALAR_COLUMNS: tuple[str, ...] = (
+    "wing_area_s_ft2",
+    "wing_span_b_ft",
+    "rated_power_p0_hp",
+    "rated_speed_n0_rpm",
+    "prop_diameter_d_ft",
+    "parasite_cd0",
+    "efficiency_e",
+    "prop_polar_slope_m",
+    "prop_polar_intercept_b",
+)
+
+# BDP fields that must be strictly positive for the solver equations.
+BDP_POSITIVE_COLUMNS: tuple[str, ...] = (
+    "wing_area_s_ft2",
+    "wing_span_b_ft",
+    "rated_power_p0_hp",
+    "rated_speed_n0_rpm",
+    "prop_diameter_d_ft",
+    "efficiency_e",
+)
+
+
+def missing_bdp_scalar_columns(row: dict[str, Any] | None) -> list[str]:
+    """Column names missing/invalid in DB for this aircraft."""
+    if not row:
+        return list(BDP_SCALAR_COLUMNS)
+    missing: list[str] = []
+    for k in BDP_SCALAR_COLUMNS:
+        v = row.get(k)
+        if v is None:
+            missing.append(k)
+            continue
+        if k in BDP_POSITIVE_COLUMNS:
+            try:
+                if float(v) <= 0.0:
+                    missing.append(f"{k} (must be > 0)")
+            except (TypeError, ValueError):
+                missing.append(f"{k} (must be > 0)")
+    return missing
+
+
 def row_to_bootstrap_data_plate(
     row: dict[str, Any], *, engine_dropoff_c: float | None = None
 ) -> BootstrapDataPlate | None:
     """Return plate if all BDP fields are present; else None."""
-    keys = [
-        "wing_area_s_ft2",
-        "wing_span_b_ft",
-        "rated_power_p0_hp",
-        "rated_speed_n0_rpm",
-        "prop_diameter_d_ft",
-        "parasite_cd0",
-        "efficiency_e",
-        "prop_polar_slope_m",
-        "prop_polar_intercept_b",
-    ]
-    if any(row.get(k) is None for k in keys):
+    if any(row.get(k) is None for k in BDP_SCALAR_COLUMNS):
         return None
+    for k in BDP_POSITIVE_COLUMNS:
+        try:
+            if float(row[k]) <= 0.0:
+                return None
+        except (TypeError, ValueError):
+            return None
     c = ENGINE_DROPOFF_C if engine_dropoff_c is None else float(engine_dropoff_c)
     return BootstrapDataPlate(
         wing_area_s_ft2=float(row["wing_area_s_ft2"]),

@@ -66,6 +66,12 @@ def _migrate_schema(conn: sqlite3.Connection) -> None:
     cols = _table_columns(conn, "aircraft")
     if "flight_test_inputs_json" not in cols:
         conn.execute("ALTER TABLE aircraft ADD COLUMN flight_test_inputs_json TEXT")
+    if "perf_kcas_min" not in cols:
+        conn.execute("ALTER TABLE aircraft ADD COLUMN perf_kcas_min REAL")
+    if "perf_kcas_max" not in cols:
+        conn.execute("ALTER TABLE aircraft ADD COLUMN perf_kcas_max REAL")
+    if "perf_kcas_step" not in cols:
+        conn.execute("ALTER TABLE aircraft ADD COLUMN perf_kcas_step REAL")
 
 
 def init_db(conn: sqlite3.Connection) -> None:
