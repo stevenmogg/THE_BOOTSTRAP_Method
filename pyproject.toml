@@ -31,6 +31,9 @@ dev = [
 where = ["."]
 include = ["bootstrap_method*"]
 
+[tool.setuptools.package-data]
+bootstrap_method = ["data/*.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
