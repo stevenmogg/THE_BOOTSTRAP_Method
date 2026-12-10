@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<runscript xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://jsbsim.sourceforge.net/JSBSimScript.xsd"
+    name="Cozy cruise spool-up">
+  <use aircraft="Cozy-III-COZ" initialize="reset_cruise"/>
+  <run start="0.0" end="20" dt="0.0083333">
+    <event name="Start">
+      <condition>simulation/sim-time-sec ge 0.2</condition>
+      <set name="fcs/throttle-cmd-norm" value="0.85"/>
+      <set name="fcs/throttle-pos-norm" value="0.85"/>
+      <set name="fcs/mixture-cmd-norm" value="0.82"/>
+      <set name="fcs/mixture-pos-norm" value="0.82"/>
+      <set name="propulsion/magneto_cmd" value="3"/>
+      <set name="propulsion/starter_cmd" value="1"/>
+      <set name="atmosphere/delta-T" value="10.8"/>
+    </event>
+    <event name="Starter off">
+      <condition>propulsion/engine/engine-rpm ge 1200</condition>
+      <set name="propulsion/starter_cmd" value="0"/>
+    </event>
+  </run>
+</runscript>

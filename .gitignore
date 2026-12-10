@@ -20,3 +20,9 @@ data/*.db
 # Excel lock files
 ~$*.xlsx
 ~$*.xls
+
+# JSBSim default CSV logs, if a script is run from the repo root.
+JSBout*.csv
+
+# FlightGear install tree (Long-EZ visuals are GPL and are not committed).
+flightgear/build/
