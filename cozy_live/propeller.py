@@ -33,17 +33,20 @@ from __future__ import annotations
 
 import math
 
-# Tuning knobs, fitted on JSBSim 1.3.3 with eng_io320.
-# CP0 = 0.115 → full-throttle sea-level static RPM about 2390 (target 2400).
-# J_pitch = 1.70 → at 173 KTAS, 8511 ft, ISA+6, the level-flight throttle
-# that balances thrust and drag turns about 2770 RPM (target 2700).
-# The stock piston model keeps making power above 2700 RPM, so the cruise
-# match is this close rather than exact. Re-fit with python -m cozy_live.tune_prop
-# if the plate or the engine file changes.
-PROP_CP0 = 0.115
-PROP_J_PITCH = 1.70
+# Tuning knobs for the blended 8 Dec 2026 plate and eng_io320 BSFC 0.382.
+# Fitted on JSBSim 1.3.3.
+# CP0 = 0.101 → full-throttle sea-level static RPM 2400.
+# J_pitch = 1.85 and CT scale 1.15 → level flight near 2700 RPM is about
+# 174 KTAS at the pre-glide cruise (700 kg, 8400 ft PA, OAT 4.4 C).
+# The 15% CT scale is extra thrust above the Bootstrap polar CT = m*CP + b*J^2.
+# Without it, that same RPM is several knots slower than 173 KTAS.
+# The leg-1 177 KTAS point is still about 5 kt fast for this prop; raising
+# CT further would push the 8400 ft cruise off 173 KTAS. See the PR notes.
+# Re-fit with python -m cozy_live.tune_prop if the plate or the engine changes.
+PROP_CP0 = 0.101
+PROP_J_PITCH = 1.85
 PROP_CP_SCALE = 1.00
-PROP_CT_SCALE = 1.00
+PROP_CT_SCALE = 1.15
 # Floor on windmill CT. The plate's CD0 already comes from an idle glide, so a
 # large negative CT would count propeller drag twice. A small floor keeps the
 # idle glide near the plate instead of well below it.

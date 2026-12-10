@@ -14,6 +14,7 @@ which disagrees with the grid and with the measured idle glide.
 
 from __future__ import annotations
 
+import json
 import math
 from dataclasses import dataclass
 from pathlib import Path
@@ -44,6 +45,8 @@ from bootstrap_method.steady_flight import power_off_sink_fpm
 from bootstrap_method.thrust_drag import drag_lbf, thrust_lbf
 from bootstrap_method.vspeeds import vspeed_row
 from cozy_live.assumptions import (
+    BLENDED_PLATE_ID,
+    BLENDED_PLATE_SOURCE_BRANCH,
     LB_PER_KG,
     OWNER_PROP_DIAMETER_IN,
     PRIOR_ASPECT_RATIO,
@@ -51,6 +54,8 @@ from cozy_live.assumptions import (
     PRIOR_E,
     SECTION_LIFT_SLOPE_PER_RAD,
 )
+
+BLENDED_PLATE_PATH = Path(__file__).resolve().parent / "data" / "coz_vhcoz_blended_plate_2026-12-08.json"
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_WORKBOOK = REPO_ROOT / "Cozy_COZ_Sawtooth_Bootstrap_Companion.xlsx"
@@ -149,8 +154,35 @@ class CozyPlate:
         )
 
 
+def blended_plate_document() -> dict:
+    """PR #2 blended plate. Scalars are loaded, not retyped."""
+    return json.loads(BLENDED_PLATE_PATH.read_text())
+
+
+def implied_cruise_bsfc_lb_per_hp_h() -> float:
+    """BSFC that turns the plate's shaft power into the measured 28 L/h."""
+    return float(blended_plate_document()["fuel"]["cruise"]["implied_bsfc_lb_per_hp_h"])
+
+
+def cruise_fuel_lb_per_h() -> float:
+    return float(blended_plate_document()["fuel"]["cruise"]["actual_lb_per_h"])
+
+
+def blended_metric_actual(key: str) -> float:
+    doc = blended_plate_document()
+    for row in doc["metrics"]:
+        if row.get("key") == key:
+            return float(row["actual"])
+    raise KeyError(key)
+
+
 def load_plate(workbook: str | Path | None = None) -> CozyPlate:
-    """Read the Cozy companion workbook and return the plate the FDM uses."""
+    """Return the VH-COZ plate the FDM uses.
+
+    Geometry, power and the KIAS table still come from the companion workbook.
+    CD₀, e, m and b are the blended 8 Dec 2026 plate from PR #2, not the
+    sawtooth-grid identification this FDM used before that retune.
+    """
     path = Path(workbook) if workbook is not None else DEFAULT_WORKBOOK
     parsed = parse_companion_workbook(path)
     if parsed.import_errors:
@@ -192,58 +224,58 @@ def load_plate(workbook: str | Path | None = None) -> CozyPlate:
     diameter_in = OWNER_PROP_DIAMETER_IN
     diameter_ft = diameter_in / 12.0
 
-    sheet_has_polar = all(
-        v is not None
-        for v in (
-            parsed.parasite_cd0,
-            parsed.efficiency_e,
-            parsed.prop_polar_slope_m,
-            parsed.prop_polar_intercept_b,
-        )
+    blended = blended_plate_document()
+    params = blended["parameters"]
+    cd0 = float(params["cd0"])
+    e = float(params["e"])
+    m = float(params["m"])
+    b = float(params["b"])
+    # Grid identification is kept only as a note. It is not the model plate.
+    const = LowryIdentificationConstants(
+        sea_level_density_slug_ft3=RHO0_SLUG_FT3,
+        knots_to_fps=KNOTS_TO_FPS,
+        engine_dropoff_c=ENGINE_DROPOFF_C,
     )
-    if sheet_has_polar:
-        cd0 = float(parsed.parasite_cd0)
-        e = float(parsed.efficiency_e)
-        m = float(parsed.prop_polar_slope_m)
-        b = float(parsed.prop_polar_intercept_b)
-        source = "Part_A_summary cells parasite_cd0, efficiency_e, prop_polar_slope_m, prop_polar_intercept_b"
-    else:
-        const = LowryIdentificationConstants(
-            sea_level_density_slug_ft3=RHO0_SLUG_FT3,
-            knots_to_fps=KNOTS_TO_FPS,
-            engine_dropoff_c=ENGINE_DROPOFF_C,
-        )
-        gp = LowryGeometryAndPower(
-            wing_area_s_ft2=float(parsed.wing_area_s_ft2),
-            wing_span_b_ft=float(parsed.wing_span_b_ft),
-            rated_power_hp=float(parsed.rated_power_p0_hp),
-            rated_engine_speed_rpm=float(parsed.rated_speed_n0_rpm),
-            prop_diameter_d_ft=diameter_ft,
-        )
-        glide = SawtoothSegment(
+    gp = LowryGeometryAndPower(
+        wing_area_s_ft2=float(parsed.wing_area_s_ft2),
+        wing_span_b_ft=float(parsed.wing_span_b_ft),
+        rated_power_hp=float(parsed.rated_power_p0_hp),
+        rated_engine_speed_rpm=float(parsed.rated_speed_n0_rpm),
+        prop_diameter_d_ft=diameter_ft,
+    )
+    grid_cd0, grid_e, grid_m, grid_b = identify_cd0_oswald_e_m_b(
+        SawtoothSegment(
             weight_lbf=float(summary["glide_weight_lb"]),
             top_pressure_altitude_ft=float(summary["glide_top_pa_ft"]),
             bottom_pressure_altitude_ft=float(summary["glide_bottom_pa_ft"]),
             oat_f=float(summary["glide_oat_f"]),
             kcas=float(summary["vbg_kcas"]),
             delta_t_s=float(summary["dtbg_s"]),
-        )
-        climb = SawtoothSegment(
+        ),
+        SawtoothSegment(
             weight_lbf=float(summary["climb_weight_lb"]),
             top_pressure_altitude_ft=float(summary["climb_top_pa_ft"]),
             bottom_pressure_altitude_ft=float(summary["climb_bottom_pa_ft"]),
             oat_f=float(summary["climb_oat_f"]),
             kcas=float(summary["vx_kcas"]),
             delta_t_s=float(summary["dtx_s"]),
-        )
-        cd0, e, m, b = identify_cd0_oswald_e_m_b(glide, climb, gp, const)
-        source = (
-            "Lowry B44–B47 identification on the sawtooth grid "
-            f"(min climb product {summary['vx_kcas']:.1f} KCAS / {summary['dtx_s']:.2f} s, "
-            f"max glide product {summary['vbg_kcas']:.1f} KCAS / {summary['dtbg_s']:.2f} s), "
-            f"prop diameter {diameter_in:.1f} in (owner-confirmed; workbook cell is "
-            f"{float(parsed.prop_diameter_d_in):.1f} in)"
-        )
+        ),
+        gp,
+        const,
+    )
+    source = (
+        f"{BLENDED_PLATE_ID} ({blended['plate_id']}) loaded from "
+        f"{BLENDED_PLATE_PATH.name}, copied from "
+        f"bootstrap_method/data/{BLENDED_PLATE_PATH.name} on "
+        f"{BLENDED_PLATE_SOURCE_BRANCH} (PR #2). "
+        f"CD0={cd0:.8f} e={e:.8f} m={m:.8f} b={b:.8f} "
+        f"L/Dmax={float(params['ld_max']):.4f} "
+        f"Vbg={float(params['vbg_kcas_697kg']):.2f} KCAS at 697 kg. "
+        "Replaces the sawtooth-grid plate "
+        f"(CD0={grid_cd0:.5f} e={grid_e:.4f} m={grid_m:.4f} b={grid_b:.5f} "
+        f"from Vx {summary['vx_kcas']:.0f} KCAS / {summary['dtx_s']:.2f} s and "
+        f"Vbg {summary['vbg_kcas']:.0f} KCAS / {summary['dtbg_s']:.2f} s)."
+    )
 
     return CozyPlate(
         wing_area_ft2=float(parsed.wing_area_s_ft2),

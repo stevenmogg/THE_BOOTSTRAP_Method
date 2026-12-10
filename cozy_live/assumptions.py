@@ -25,12 +25,10 @@ POH_FUEL_FS_IN = 104.5
 POH_FUEL_USGAL = 52.0
 AVGAS_LB_PER_GAL = 6.0
 
-# Prototype POH empty weight is about 900 lb; an O-320 example is often quoted
-# near 960 lb. VH-COZ flies at about 697–741 kg, above the prototype 1500 lb
-# gross, so this airframe is heavier. 1100 lb is a round empty weight so a
-# payload point-mass can hit any requested flight weight. Steady performance
-# uses that requested total weight, not this empty weight.
-EMPTY_WEIGHT_LB = 1100.0
+# Empty weight is EMPTY_WEIGHT_KG (Steven Mogg, 11 Dec 2026), converted to
+# pounds at the bottom of this file. The prototype POH figure is about 900 lb.
+# The 8 Dec 2026 plate flight was about 697 kg. Steady performance uses the
+# requested total weight; empty weight is the mass baseline plus a payload.
 
 # Mid-range of the POH c.g. limits. The payload sits on this station so weight
 # changes do not move the c.g. Real loading does move it; that shift is not
@@ -78,11 +76,14 @@ CN_DA_PER_RAD = -0.02
 CN_DR_PER_RAD = 0.08
 
 # Inertias of the empty aeroplane about the c.g., slug·ft².
-# Radius-of-gyration guesses at the empty weight, not a swing test:
+# Radius-of-gyration guesses, not a swing test:
 #   k_roll ≈ 0.22·span, k_pitch ≈ 0.28·length, k_yaw ≈ 0.25·span.
 IXX_SLUG_FT2 = 900.0
 IYY_SLUG_FT2 = 800.0
 IZZ_SLUG_FT2 = 1500.0
+
+# Steven Mogg, 11 Dec 2026. Not the prototype POH figure of about 900 lb.
+EMPTY_WEIGHT_KG = 494.0
 
 # Silver Bullet blade count was not stated. Hertzler cruise props of this
 # size are two-blade; treat two blades as an assumption.
@@ -149,3 +150,30 @@ FLIGHT_IDLE_LD_LOW = 13.2
 FLIGHT_IDLE_LD_HIGH = 13.5
 
 LB_PER_KG = 2.2046226218
+EMPTY_WEIGHT_LB = EMPTY_WEIGHT_KG * LB_PER_KG
+
+# Blended VH-COZ plate, 8 Dec 2026. Scalars are read from
+# cozy_live/data/coz_vhcoz_blended_plate_2026-12-08.json, which is the file
+# bootstrap_method/data/coz_vhcoz_blended_plate_2026-12-08.json on branch
+# cursor/coz-blended-plate-8a1d (PR #2), plate_id Blended_plate_2026-12-08.
+# Do not retype CD0, e, m, b, L/Dmax or Vbg here.
+BLENDED_PLATE_JSON = "cozy_live/data/coz_vhcoz_blended_plate_2026-12-08.json"
+BLENDED_PLATE_SOURCE_BRANCH = "cursor/coz-blended-plate-8a1d"
+BLENDED_PLATE_ID = "Blended_plate_2026-12-08"
+
+# Flight points recorded on that plate (assumptions text and metrics[].actual).
+# High cruise: 700 kg, pressure altitude 8400 ft, OAT 4.4 C (ISA+6), GPS 8511 ft,
+# density altitude about 9107 ft inside the stated 9100–9400 ft band, about 2700 RPM.
+# Leg 1: 730 kg, density altitude 7500 ft (centre of 7350–7650), mean GPS 6425 ft,
+# OAT 11.5 C, 177 kt ± 3. Idle glide L/D 13.4. Cruise fuel 28 L/h. Idle fuel 6 L/h
+# at about 1100 RPM is measured; the piston model has one BSFC and does not
+# have a separate idle fuel flow.
+CRUISE_HIGH_PA_FT = 8400.0
+CRUISE_HIGH_OAT_C = 4.4
+CRUISE_HIGH_GPS_FT = 8511.0
+CRUISE_HIGH_WEIGHT_KG = 700.0
+LEG1_WEIGHT_KG = 730.0
+LEG1_DA_FT = 7500.0
+LEG1_GPS_ALT_FT = (6493.0 + 6385.0 + 6398.0) / 3.0
+LEG1_OAT_C = 11.5
+AVGAS_KG_PER_L = 0.72

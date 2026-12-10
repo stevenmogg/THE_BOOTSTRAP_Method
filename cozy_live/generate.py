@@ -26,16 +26,20 @@ def stock_engine_xml() -> Path:
 
 
 def ensure_stock_engine_link() -> Path:
-    """Symlink JSBSim's LGPL eng_io320.xml next to our propeller. Not committed."""
+    """Keep a local eng_io320.xml next to the propeller.
+
+    A symlink is replaced so edits cannot land in the installed JSBSim package.
+    The committed file is the stock JSBSim engine with BSFC changed to match
+    the measured 28 L/h cruise. Its header stays the JSBSim header (LGPL-2.1).
+    """
     ENGINES_DIR.mkdir(parents=True, exist_ok=True)
-    src = stock_engine_xml()
-    if not src.is_file():
-        raise FileNotFoundError(f"JSBSim engine file not found at {src}")
-    if ENGINE_LINK.is_symlink() or ENGINE_LINK.exists():
-        if ENGINE_LINK.resolve() == src.resolve():
-            return ENGINE_LINK
+    if ENGINE_LINK.is_symlink():
         ENGINE_LINK.unlink()
-    ENGINE_LINK.symlink_to(src)
+    if not ENGINE_LINK.exists():
+        src = stock_engine_xml()
+        if not src.is_file():
+            raise FileNotFoundError(f"JSBSim engine file not found at {src}")
+        ENGINE_LINK.write_text(src.read_text())
     return ENGINE_LINK
 
 

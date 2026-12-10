@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<!--
+  BSFC changed from the stock JSBSim value 0.32 to 0.382 lb/hp/h.
+  0.382 is fuel.cruise.implied_bsfc_lb_per_hp_h in
+  cozy_live/data/coz_vhcoz_blended_plate_2026-12-08.json (PR #2):
+  the BSFC that turns the plate's shaft power into the measured 28 L/h.
+  In JSBSim 1.3.3 this tag also changes brake power, and fuel flow does
+  not equal BSFC times horsepower, so cruise fuel stays near 35 L/h.
+  The rest of this file is JSBSim engine/eng_io320.xml (LGPL-2.1).
+-->
+<!--
+  File:     IO320.xml
+  Author:   Ron Jensen
+
+  Inputs:
+    name:           IO320
+    type:           piston
+    power:          160.0 hp
+    augmented?      no
+    injected?       no
+-->
+
+<piston_engine name="IO320">
+  <minmp unit="INHG">        10.0  </minmp>
+  <maxmp unit="INHG">        28.5  </maxmp>	
+  <displacement unit="IN3"> 320.0  </displacement>
+  <maxhp>                   160.0  </maxhp>	
+  <bsfc>                      0.382 </bsfc>
+  <cycles>                    4.0  </cycles>
+  <idlerpm>                 550.0  </idlerpm>
+  <maxrpm>                 2700.0  </maxrpm>
+  <maxthrottle>               1.0  </maxthrottle>
+  <minthrottle>               0.1  </minthrottle>
+  <sparkfaildrop>             0.1 </sparkfaildrop>
+</piston_engine>
+

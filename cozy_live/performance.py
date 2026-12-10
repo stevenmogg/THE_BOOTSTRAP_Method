@@ -13,8 +13,10 @@ from typing import Any
 from bootstrap_method.kias import kias_to_kcas_delta_bracket
 
 from cozy_live.assumptions import (
+    AVGAS_KG_PER_L,
     CL0,
     FLIGHT_CRUISE_ALT_FT,
+    LB_PER_KG,
     FLIGHT_CRUISE_ISA_DEV_C,
     FLIGHT_CRUISE_KTAS,
     FLIGHT_CRUISE_WEIGHT_KG,
@@ -77,6 +79,7 @@ def _point_dict(p: Point, **extra: Any) -> dict[str, Any]:
         "weight_lb": round(p.weight_lb, 1),
         "fuel_flow_gph": round(p.fuel_flow_gph, 2),
         "fuel_flow_pph": round(p.fuel_flow_gph * 6.0, 2),
+        "fuel_flow_lph": round((p.fuel_flow_gph * 6.0 / LB_PER_KG) / AVGAS_KG_PER_L, 2),
         "elevator_deg": round(p.elevator_deg, 2),
         "gamma_deg": round(gamma, 2),
         "roc_fpm": round(-sink, 1),
@@ -130,9 +133,9 @@ def zero_thrust_ld_max(model: CozyModel) -> dict[str, Any]:
         "bootstrap_ld_max": round(plate.ld_max, 3),
         "prior_plate_ld_max": round(prior_plate_ld_max(), 3),
         "note": (
-            "bootstrap_ld_max is the sawtooth-grid plate (an idle glide). "
-            "prior_plate_ld_max is the quoted CD0=0.023, e=0.81, A=7.12 figure of about 14, "
-            "which is not stored in the workbook."
+            "bootstrap_ld_max is the blended 8 Dec 2026 plate from PR #2, "
+            "which is the idle windmilling polar (L/Dmax about 13.39). "
+            "prior_plate_ld_max is the older CD0=0.023, e=0.81, A=7.12 figure of about 14."
         ),
     }
 
@@ -257,6 +260,63 @@ def best_glide(
     assert best is not None
     best["best"] = True
     return best
+
+
+def litres_per_hour(fuel_flow_gph: float) -> float:
+    """JSBSim gallons/hour at 6 lb/US gal, then the PR #2 avgas density 0.72 kg/L."""
+    lb_per_h = fuel_flow_gph * 6.0
+    return (lb_per_h / LB_PER_KG) / AVGAS_KG_PER_L
+
+
+def balanced_level(
+    model: CozyModel,
+    *,
+    altitude_ft: float,
+    isa_dev_c: float,
+    weight_kg: float,
+    throttle: float,
+    tas_low: float,
+    tas_high: float,
+) -> dict[str, Any]:
+    """TAS where thrust matches drag, bracketed at one fixed throttle.
+
+    RPM and fuel flow are interpolated with the same fraction. The bracket
+    must contain a sign change in excess thrust.
+    """
+    weight_lb = kg_to_lb(weight_kg)
+    ends = []
+    for tas in (tas_low, tas_high):
+        alpha = _alpha_for(model.plate, weight_lb, tas, altitude_ft, isa_dev_c)
+        ends.append(
+            model.settle(
+                altitude_ft=altitude_ft,
+                tas_kt=tas,
+                alpha_deg=alpha,
+                throttle=throttle,
+                isa_dev_c=isa_dev_c,
+                weight_lb=weight_lb,
+                seconds=8.0,
+            )
+        )
+    lo, hi = ends
+    span = lo.axial_lbf - hi.axial_lbf
+    frac = 0.5 if abs(span) < 1e-6 else lo.axial_lbf / span
+    frac = min(1.0, max(0.0, frac))
+    tas = tas_low + frac * (tas_high - tas_low)
+    rpm = lo.rpm + frac * (hi.rpm - lo.rpm)
+    gph = lo.fuel_flow_gph + frac * (hi.fuel_flow_gph - lo.fuel_flow_gph)
+    hp = lo.power_hp + frac * (hi.power_hp - lo.power_hp)
+    return {
+        "tas_kt": tas,
+        "rpm": rpm,
+        "fuel_flow_gph": gph,
+        "fuel_flow_lph": litres_per_hour(gph),
+        "power_hp": hp,
+        "throttle": throttle,
+        "excess_low_lbf": lo.axial_lbf,
+        "excess_high_lbf": hi.axial_lbf,
+        "bracket_crossed": lo.axial_lbf * hi.axial_lbf <= 0.0,
+    }
 
 
 def cruise(
