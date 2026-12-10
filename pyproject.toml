@@ -25,11 +25,15 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=7.0",
+    "jsbsim>=1.3,<1.4",
+]
+fdm = [
+    "jsbsim>=1.3,<1.4",
 ]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["bootstrap_method*"]
+include = ["bootstrap_method*", "cozy_live*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

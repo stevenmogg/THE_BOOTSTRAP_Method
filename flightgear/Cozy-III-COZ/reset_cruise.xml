@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<initialize name="Cozy III cruise check">
+  <ubody unit="FT/SEC"> 280.0 </ubody>
+  <vbody unit="FT/SEC"> 0.0 </vbody>
+  <wbody unit="FT/SEC"> 0.0 </wbody>
+  <latitude unit="DEG"> -37.67 </latitude>
+  <longitude unit="DEG"> 144.84 </longitude>
+  <phi unit="DEG"> 0.0 </phi>
+  <theta unit="DEG"> 1.0 </theta>
+  <psi unit="DEG"> 0.0 </psi>
+  <altitude unit="FT"> 8511 </altitude>
+</initialize>
