@@ -1,0 +1,443 @@
+{
+  "plate_id": "Blended_plate_2026-12-08",
+  "aircraft": "Cozy III",
+  "tail": "VH-COZ",
+  "name": "Chase",
+  "flight_date": "2026-12-08",
+  "role": "Idle and windmilling glide plate, blended from the prior plate and the workbook-identified plate, fitted to the 8 Dec 2026 flight.",
+  "geometry": {
+    "wing_area_s_ft2": 95.6,
+    "wing_span_b_ft": 26.083333333333332,
+    "aspect_ratio": 7.11653010227801,
+    "aspect_ratio_quoted": 7.12,
+    "prop_diameter_in": 66.0,
+    "prop_diameter_ft": 5.5,
+    "rated_power_hp": 160.0,
+    "rated_speed_rpm": 2700.0,
+    "engine_dropoff_c": 0.12,
+    "engine": "Lycoming IO-320, 160 hp at 2700 RPM",
+    "propeller": "Silver Bullet 66x75, designed by Gary Hertzler, made by Dale Martin, SAE 2",
+    "static_rpm_sea_level": 2400
+  },
+  "parameters": {
+    "cd0": 0.02372916314278561,
+    "e": 0.7614961030250542,
+    "m": 1.1424743070716885,
+    "b": -0.020742685505345887,
+    "ld_max": 13.392810303931055,
+    "vbg_kcas_697kg": 86.42500033299633,
+    "vbg_kias_697kg": 86.02777814777372
+  },
+  "blend_z": {
+    "cd0": 0.40259278231905476,
+    "e": 0.3924570711180429,
+    "m": 0.15787146287045375,
+    "b": 0.45483897544100266,
+    "meaning": "0 is the prior plate and 1 is the workbook-identified plate. Values outside 0 to 1 are an extrapolation past that segment."
+  },
+  "reference_plates": {
+    "prior": {
+      "cd0": 0.023012552301255235,
+      "e": 0.8069798446787404,
+      "m": 1.1310316735319268,
+      "b": -0.019264068803749666,
+      "ld_max": 13.999999999999998,
+      "vbg_kcas": 85.83611395192673,
+      "vbg_kias": 85.3734599465852,
+      "source": "CD0 and e from flat-plate area 2.2 ft^2 and L/Dmax 14. m and b refit to assumed targets of 180 KTAS at 8000 ft density altitude and 1800 fpm sea-level climb, at 1452 lb. Not an 8 Dec flight fit."
+    },
+    "workbook_identified": {
+      "cd0": 0.02479254159317071,
+      "e": 0.6910850245800458,
+      "m": 1.2035123697369858,
+      "b": -0.02251492631912109,
+      "ld_max": 12.482003553156602,
+      "vbg_kcas": 87.58178324286544,
+      "vbg_kias": 87.31309249207277,
+      "glide_kcas": 85.0,
+      "glide_seconds": 40.63,
+      "climb_kcas": 76.0,
+      "climb_seconds": 29.0,
+      "tapeline_dh_ft": 522.4509777258016,
+      "source": "identify_cd0_oswald_e_m_b on Sawtooth_runs run 10 (85 KIAS, 40.63 s glide) and run 2 (75 KIAS, 29.0 s climb). The glide row is non-monotonic and is excluded from the blended-plate targets. This plate is kept."
+    }
+  },
+  "zero_thrust_estimate": {
+    "windmill_drag_lbf": 5.0,
+    "role": "Annotation only. Not a fit parameter and not added to the idle plate.",
+    "source": "The 8 Dec comparison found that the prior, zero-thrust plate needed about 5 lbf more drag to match the idle glide. The prop polar at zero shaft power is not used: it predicts 30 lbf-class drag and an L/D near 10, which the flight does not support.",
+    "cd0_increment": 0.0019071325010683706,
+    "cd0_zero_thrust": 0.02182203064171724,
+    "ld_90_kias_zero_thrust": 13.955076317587498,
+    "ld_max_zero_thrust": 13.96578487466066,
+    "idle_ld_90": 13.348924430586795,
+    "idle_ld_max": 13.392810303931055
+  },
+  "metrics": [
+    {
+      "key": "cruise_tas_high_kt",
+      "label": "Cruise TAS, pre-glide, 8511 ft GPS, 8400 ft PA, OAT 4.4 C, 700 kg, about 2700 RPM",
+      "unit": "kt",
+      "actual": 173.0,
+      "blended": 174.70765022901213,
+      "predicted_text": null,
+      "pct_error": 0.9870810572324458,
+      "prior": 178.3759492607183,
+      "workbook": 173.8960145691152,
+      "fit_target": true,
+      "note": "Derived central value 173 kt (band 172-175). Sigma 1.5 kt is half the width of that band, so this anchor has four times the weight of the three-leg anchor. The owner's 175 KTAS claim is not a separate target."
+    },
+    {
+      "key": "cruise_tas_leg1_kt",
+      "label": "Cruise TAS, leg 1 three-leg GPS calibration, 12:05-12:09 AEDT, mean GPS 6425 ft, DA 7500 ft, 730 kg",
+      "unit": "kt",
+      "actual": 177.0,
+      "blended": 175.71472816195808,
+      "predicted_text": null,
+      "pct_error": -0.7261422813796169,
+      "prior": 179.38334523392433,
+      "workbook": 174.9119092099278,
+      "fit_target": true,
+      "note": "177.0 kt +/- 3. The Monte Carlo 5-95% range is 172-182 kt, which is the same 3 kt standard uncertainty. Wind 305 deg T at 7.6 kt is already removed. Throttle and RPM were not logged; full throttle at 2700 RPM is assumed."
+    },
+    {
+      "key": "ld_90",
+      "label": "Still-air glide ratio at 90 KIAS, idle, windmilling, 697 kg",
+      "unit": "",
+      "actual": 13.4,
+      "blended": 13.348924430586795,
+      "predicted_text": null,
+      "pct_error": -0.38116096577018993,
+      "prior": 13.937404857611286,
+      "workbook": 12.463507248630485,
+      "fit_target": true,
+      "note": "Primary idle-glide anchor. Band 13.15-13.45. This plate represents idle and a windmilling prop, the same way the workbook identification folded idle drag into CD0."
+    },
+    {
+      "key": "sink_fpm",
+      "label": "Sink rate at 90 KIAS, model mean from 8500 ft to 1467 ft",
+      "unit": "fpm",
+      "actual": 745.0,
+      "blended": 741.7361430982272,
+      "predicted_text": null,
+      "pct_error": -0.4381015975533937,
+      "prior": 710.4177443942139,
+      "workbook": 794.4296516328614,
+      "fit_target": true,
+      "note": "Actual 745 fpm is the primary-segment tapeline sink (GPS 746). The model value is the mean over the whole descent, matching the 8 Dec comparison table. Sigma is inflated because the two definitions differ and because sink repeats the L/D information."
+    },
+    {
+      "key": "ground_ld",
+      "label": "Ground glide ratio, constant 10 kt headwind",
+      "unit": "",
+      "actual": 11.9,
+      "blended": 11.983633112510118,
+      "predicted_text": null,
+      "pct_error": 0.7027992647909035,
+      "prior": 12.511925378154823,
+      "workbook": 11.188773967471821,
+      "fit_target": true,
+      "note": "Actual 11.9 is the primary-segment tapeline ground ratio. The model value is the straight descent from 8500 ft to 1467 ft. A 1 kt wind error moves it by about 0.15."
+    },
+    {
+      "key": "descent_time_s",
+      "label": "Time from 8500 ft to pattern altitude 1467 ft",
+      "unit": "s",
+      "actual": 574.0,
+      "blended": 568.9085046299513,
+      "predicted_text": null,
+      "pct_error": -0.887020099311626,
+      "prior": 593.9885417133409,
+      "workbook": 531.1735269858914,
+      "fit_target": true,
+      "note": "The last about 3 minutes were a faster circuit (groundspeed 99-105 kt), not a 90 KIAS glide. Downweighted."
+    },
+    {
+      "key": "distance_nm",
+      "label": "Ground distance from 8500 ft to 1467 ft",
+      "unit": "nm",
+      "actual": 14.5,
+      "blended": 13.870850845246798,
+      "predicted_text": null,
+      "pct_error": -4.3389596879531185,
+      "prior": 14.482340128226047,
+      "workbook": 12.950814947928075,
+      "fit_target": true,
+      "note": "Actual 14.5 nm is track flown, including the circuit, not the straight-glide distance. Downweighted."
+    },
+    {
+      "key": "height_over_field_ft",
+      "label": "Height over the field, straight glide from 8500 ft at 11.24 nm, 10 kt headwind",
+      "unit": "ft",
+      "actual": 2400.0,
+      "blended": 2800.0,
+      "predicted_text": null,
+      "pct_error": 16.666666666666664,
+      "prior": 3040.0,
+      "workbook": 2400.0,
+      "fit_target": true,
+      "note": "Steven's figure is about 2400 ft. GPS shows 2430 ft at 0.9 nm and 2170 ft at 0.54 nm abeam. The arrival includes the zoom and the faster circuit, so this anchor is downweighted. It is not forced to agree with L/D 13.4."
+    },
+    {
+      "key": "cruise_fuel_L_per_h",
+      "label": "Fuel flow at BSFC 0.45 lb/hp/h, pre-glide cruise power",
+      "unit": "L/h",
+      "actual": 28.0,
+      "blended": 32.958861826227995,
+      "predicted_text": null,
+      "pct_error": 17.710220807957125,
+      "prior": 32.958861826227995,
+      "workbook": 32.958861826227995,
+      "fit_target": false,
+      "note": "Same prediction on every plate because shaft power is phi times 160 hp. Not an aerodynamic fit target. Actual 28 L/h is the owner's 8 Dec reading."
+    },
+    {
+      "key": "implied_bsfc",
+      "label": "BSFC implied by 28 L/h divided by predicted shaft horsepower",
+      "unit": "lb/hp/h",
+      "actual": null,
+      "blended": 0.3822947547895351,
+      "predicted_text": null,
+      "pct_error": null,
+      "prior": 0.3822947547895351,
+      "workbook": 0.3822947547895351,
+      "fit_target": false,
+      "note": "Implied BSFC is 0.382 lb/hp/h, inside the usual best-economy band for a leaned IO-320 (about 0.38-0.42 lb/hp/h). Best power is about 0.45-0.50. The figure is plausible for a leaned IO-320 if the cruise really was full throttle. It was not used to adjust CD0, e, m or b."
+    },
+    {
+      "key": "idle_fuel_L_per_h",
+      "label": "Idle glide fuel flow, about 1100 RPM, windmilling",
+      "unit": "L/h",
+      "actual": 6.0,
+      "blended": null,
+      "predicted_text": "not predicted by Bootstrap (idle)",
+      "pct_error": null,
+      "prior": null,
+      "workbook": null,
+      "fit_target": false,
+      "note": "The repository has no idle, friction or fuel-flow model. power_off_sink_fpm is an aerodynamic sink. At a windmilling idle, net shaft power is about zero, so 0.45 times that power is about 0 L/h and is not a prediction of 6 L/h. 6 L/h at 0.72 kg/L is 4.32 kg/h (9.5 lb/h, 1.6 USG/h). Dividing by the default BSFC 0.45 would imply 21 hp. That division is not a Bootstrap result and was not used in the fit."
+    }
+  ],
+  "diagnostics": {
+    "point_sink_6200_fpm": {
+      "blended": 749.0842495669754,
+      "actual_fpm": 745.0,
+      "pct_error": 0.5482214183859542,
+      "note": "Point sink at density altitude 6200 ft, near the measured glide mean. Not the fit-row mean."
+    },
+    "segment_8500_to_2400": {
+      "blended_time_s": 489.9116082789939,
+      "blended_distance_nm": 12.040531934141677,
+      "actual_time_s": 471.0,
+      "actual_distance_nm": 11.65,
+      "note": "Cleaner than the descent to pattern, but the track still includes the arrival. Not a fit target."
+    },
+    "owner_175_ktas": {
+      "blended_high_cruise_kt": 174.70765022901213,
+      "pct_error_vs_175": -0.1670570119930679,
+      "note": "Owner-confirmed 175 KTAS at 2700 RPM above 6000 ft. Compared, not fitted."
+    },
+    "leg1_kcas_vs_158": {
+      "blended_kcas": 156.99284531511998,
+      "stated_implied_cas_kt": 158.0,
+      "note": "The stated 158 kt CAS is 177 kt TAS times sqrt(sigma) at this density altitude. It is not an independent pitot measurement."
+    },
+    "headwind_height_ft": {
+      "0": 3380.0,
+      "9": 2870.0,
+      "10": 2800.0,
+      "11": 2740.0
+    }
+  },
+  "fuel": {
+    "used_in_aerodynamic_fit": false,
+    "bsfc_default_lb_per_hp_h": 0.45,
+    "bsfc_default_meaning": "Assumed best-power BSFC. Not a repo parameter. Used only to predict fuel flow.",
+    "avgas_kg_per_L": 0.72,
+    "cruise": {
+      "actual_L_per_h": 28.0,
+      "actual_kg_per_h": 20.16,
+      "actual_lb_per_h": 44.445191616,
+      "condition": "8 Dec 2026 pre-glide cruise, about 8500 ft GPS, DA about 9100-9400 ft, 173-175 KTAS, about 700 kg, about 2700 RPM. Owner report.",
+      "shaft_hp": 116.25896264380721,
+      "shaft_power_model": "phi * 160 hp with phi = (sigma - 0.12) / 0.88 at the pre-glide pressure altitude and OAT. The same power on the prior, workbook and blended plates.",
+      "predicted_L_per_h_at_bsfc_0_45": 32.958861826227995,
+      "pct_error_at_bsfc_0_45": 17.710220807957125,
+      "implied_bsfc_lb_per_hp_h": 0.3822947547895351,
+      "implied_bsfc_over_da_9100_to_9400": {
+        "9100": {
+          "shaft_hp": 116.28917278859035,
+          "implied_bsfc_lb_per_hp_h": 0.38219544047148574,
+          "predicted_L_per_h_at_bsfc_0_45": 32.96742625829427
+        },
+        "9400": {
+          "shaft_hp": 115.00050491247245,
+          "implied_bsfc_lb_per_hp_h": 0.3864782302462715,
+          "predicted_L_per_h_at_bsfc_0_45": 32.60209505712918
+        }
+      },
+      "plausibility": "Implied BSFC is 0.382 lb/hp/h, inside the usual best-economy band for a leaned IO-320 (about 0.38-0.42 lb/hp/h). Best power is about 0.45-0.50. The figure is plausible for a leaned IO-320 if the cruise really was full throttle. It was not used to adjust CD0, e, m or b.",
+      "used_in_aerodynamic_fit": false
+    },
+    "idle_glide": {
+      "actual_L_per_h": 6.0,
+      "actual_kg_per_h": 4.32,
+      "actual_lb_per_h": 9.523969632,
+      "actual_usg_per_h": 1.5850323141488905,
+      "predicted": null,
+      "predicted_text": "not predicted by Bootstrap (idle)",
+      "used_in_fit": false,
+      "provenance": "Owner report, 8 Dec 2026 idle glide. About 1100 RPM, windmilling Silver Bullet 66x75, IO-320, about 90 KIAS, descending from about 8700 ft. About 6 L/h.",
+      "repo_model": "The repository has no idle, friction or fuel-flow model. power_off_sink_fpm is an aerodynamic sink. At a windmilling idle, net shaft power is about zero, so 0.45 times that power is about 0 L/h and is not a prediction of 6 L/h.",
+      "flagged_unit_conversion": "6 L/h at 0.72 kg/L is 4.32 kg/h (9.5 lb/h, 1.6 USG/h). Dividing by the default BSFC 0.45 would imply 21 hp. That division is not a Bootstrap result and was not used in the fit."
+    }
+  },
+  "fit": {
+    "method": "Weighted least squares on CD0, e, m and b. The two published plates are the ends of the regularizer, not hard bounds.",
+    "weighting": "Each anchor residual is (prediction - actual) / sigma. Cruise weight is inverse variance.",
+    "cruise_weight_ratio_high_to_leg1": 4.0,
+    "sigmas": {
+      "cruise_tas_high_kt": 1.5,
+      "cruise_tas_leg1_kt": 3.0,
+      "ld_90": 0.15,
+      "sink_fpm": 35.0,
+      "ground_ld": 0.45,
+      "descent_time_s": 40.0,
+      "distance_nm": 1.0,
+      "height_over_field_ft": 500.0
+    },
+    "excluded": [
+      "Sawtooth_runs run 10, glide 85 KIAS / 40.63 s (non-monotonic versus 90 KIAS / 33.2 s). Not a fit target. The workbook plate still uses it and is only the far end of a wide prior.",
+      "Sawtooth_runs run 11, glide 90 KIAS / 33.2 s. Same non-monotonic pair. Not a fit target.",
+      "No other sawtooth time or speed was edited, and none of those rows is a fit target.",
+      "Cruise fuel flow 28 L/h. Used only to back out BSFC from shaft power.",
+      "Idle glide fuel flow about 6 L/h. Recorded for descent planning. Bootstrap does not predict it."
+    ],
+    "regularizer": {
+      "center_z": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "center_sigma": [
+        0.75,
+        0.75,
+        0.75,
+        0.75
+      ],
+      "split_drag_sigma": 0.08,
+      "split_prop_sigma": 0.3,
+      "box_sigma_outside_0_to_1": 0.25
+    },
+    "cost_data": 2.690788312427531,
+    "cost_regularizer": 1.2450844173419595,
+    "cost_by_term": {
+      "data:cruise_tas_high_kt": 1.2960308020645261,
+      "data:cruise_tas_leg1_kt": 0.1835470775181845,
+      "data:ld_90": 0.11594283515036306,
+      "data:sink_fpm": 0.008696132143061086,
+      "data:ground_ld": 0.03454072843520974,
+      "data:descent_time_s": 0.016202078189517303,
+      "data:distance_nm": 0.3958286589266688,
+      "data:height_over_field_ft": 0.6400000000000001,
+      "reg:center_cd0": 0.01686785076683209,
+      "reg:center_e": 0.02056085609335055,
+      "reg:center_m": 0.2080923305216059,
+      "reg:center_b": 0.003625810025277086,
+      "reg:split_drag": 0.01605197524223709,
+      "reg:split_prop": 0.9798855946926568,
+      "reg:box_cd0": 0.0,
+      "reg:box_e": 0.0,
+      "reg:box_m": 0.0,
+      "reg:box_b": 0.0
+    },
+    "tradeoff": {
+      "summary": "A drag blend z=0.36 (0 = prior, 1 = workbook) meets still-air L/D 13.40 and predicts 2820 ft over the field, with cruise TAS 176.4 kt and 177.4 kt. A drag blend z=0.99 meets 2410 ft over the field and predicts L/D 12.48, with cruise TAS 173.5 kt and 174.5 kt. The weighted fit keeps the idle-glide anchors (L/D 13.35, height 2800 ft). L/D 13.4 and 2400 ft over the field are not the same straight 90 KIAS glide: the height includes the zoom and the faster circuit.",
+      "ld_matched_z_drag": 0.36158493950642884,
+      "ld_matched": {
+        "ld_90": 13.400000000000054,
+        "height_over_field_ft": 2820.0,
+        "cruise_tas_high_kt": 176.38873990969137,
+        "cruise_tas_leg1_kt": 177.40142076202017,
+        "sink_fpm": 738.9089344517248
+      },
+      "height_matched_z_drag": 0.9875012193762815,
+      "height_matched": {
+        "ld_90": 12.481755698712309,
+        "height_over_field_ft": 2410.0,
+        "cruise_tas_high_kt": 173.45253492682852,
+        "cruise_tas_leg1_kt": 174.4738244525923,
+        "sink_fpm": 793.2681876376283
+      },
+      "anchors_mutually_inconsistent": true
+    },
+    "sensitivity_both_cruise_sigma_3kt": {
+      "note": "Same fit with both cruise anchors at sigma 3 kt, so the pre-glide band is not given extra weight.",
+      "parameters": {
+        "cd0": 0.023696976668356493,
+        "e": 0.763004715478254,
+        "m": 1.1559351432411062,
+        "b": -0.020839800785652188,
+        "ld_max": 13.415171421990395,
+        "vbg_kcas": 86.41156605230641,
+        "vbg_kias": 86.01285116922932
+      },
+      "blend_z": {
+        "cd0": 0.38451038453424635,
+        "e": 0.37943998845710036,
+        "m": 0.34358761729776455,
+        "b": 0.4847127179372819
+      },
+      "cruise_tas_high_kt": 175.8181442724406,
+      "cruise_tas_leg1_kt": 176.8253324469451,
+      "ld_90": 13.370875362090377
+    }
+  },
+  "assumptions": [
+    "BSFC 0.45 lb/hp/h is an assumed best-power value. It is not in the repository. Avgas is taken as 0.72 kg/L, so 28 L/h is 20.16 kg/h (44.4 lb/h). Fuel flow does not enter the CD0, e, m, b residuals.",
+    "Predicted shaft power is phi times 160 hp, with the repository drop-off C = 0.12. It is the same number on every plate. BSFC uses that shaft power, not thrust times speed.",
+    "Pre-glide cruise uses 700 kg, pressure altitude 8400 ft and OAT 4.4 C (ISA+6). The repository converts that to density altitude about 9107 ft. GPS altitude was 8511 ft. The stated density-altitude band is 9100-9400 ft.",
+    "Leg 1 three-leg cruise uses 730 kg and density altitude 7500 ft, the centre of the stated 7350-7650 ft band. The three GPS-altitude means are 6493, 6385 and 6398 ft (average 6425 ft). At 6425 ft and OAT 11.5 C the repository density altitude is about 7500 ft. Wind was 305 deg T at 7.6 kt and is already removed from the 177 kt TAS.",
+    "Both cruise anchors assume full throttle at about 2700 RPM. The three-leg throttle and RPM were not logged. That assumption is flagged, not measured.",
+    "The glide integration treats GPS altitude as pressure altitude, uses ISA+5, a constant 10 kt headwind, 90 KIAS = 90 KCAS from the workbook table, and 697 kg. YMNG elevation is 467 ft, so pattern altitude is 1467 ft. The nautical mile is 6076.11549 ft.",
+    "The fitted polar is the idle, windmilling polar. A separate zero-thrust L/D removes an assumed 5 lbf of windmill drag and is not added on top of CD0.",
+    "Sawtooth times and speeds were not edited. The non-monotonic glide pair (85 KIAS at 40.63 s, 90 KIAS at 33.2 s) is excluded from the fit targets."
+  ],
+  "open_questions": [
+    "Are the Sawtooth_runs rows Chase flights, and what is their date? The Notes column used to be Cessna 172 template text. Times were not changed.",
+    "Glide times are non-monotonic: 85 KIAS is 40.63 s and 90 KIAS is 33.2 s. Which of those rows, if either, should be used to identify a plate?",
+    "Run 4 is typed climb at 85 KIAS and 27.41 s, but Part_A_summary copies 27.41 s into the glide block. Which is right?",
+    "The idle L/D of 13.4 and the height over the field of about 2400 ft are not both reproduced by one straight 90 KIAS glide. The last three minutes were a faster circuit. Which figure should the plate match for planning?",
+    "Pre-glide derived TAS is 173 kt (172-175). The owner figure is 175 KTAS above 6000 ft at 2700 RPM. The three-leg result is 177 kt +/- 3 at about 6400 ft. Were all of these full throttle?",
+    "The 12:05-12:09 three-leg did not log throttle or RPM. The fit assumes 2700 RPM and full throttle. If the power was lower, 177 kt should not be a full-throttle anchor.",
+    "Was the 28 L/h cruise leaned for best economy, or best power? The implied BSFC answers that only if shaft power really was phi times 160 hp.",
+    "Please confirm the idle fuel flow of about 6 L/h: 1100 RPM, mixture, and whether 6 L/h is a steady reading.",
+    "Is a constant 10 kt headwind the planning assumption? The layered wind on the glide was about 9-11 kt, stronger aloft. GPS altitude and pressure altitude still differ by a few hundred feet."
+  ],
+  "provenance": {
+    "script": "tools/fit_coz_blended_plate.py",
+    "module": "bootstrap_method/coz_blended_plate.py",
+    "functions": [
+      "composites.composite_parameters",
+      "thrust_drag.drag_lbf",
+      "thrust_drag.thrust_lbf",
+      "steady_flight.power_off_sink_fpm",
+      "vspeeds.tas_vmax_fps",
+      "vspeeds.tas_vbg_fps",
+      "vspeeds.vspeed_row",
+      "atmosphere.sigma_from_pressure_altitude_ft_and_oat_f",
+      "atmosphere.density_altitude_ft_to_sigma",
+      "atmosphere.engine_dropoff_factor",
+      "kias.kias_to_kcas",
+      "kias.kias_to_kcas_delta_bracket",
+      "lowry_bdp_identification.identify_cd0_oswald_e_m_b"
+    ],
+    "inputs": {
+      "comparison": "8 Dec 2026 bootstrap-versus-actual table (pre-glide 173 kt, glide L/D 13.4, sink 745 fpm, time 574 s, distance 14.5 nm, height about 2400 ft).",
+      "three_leg": "Leg 1 three-leg GPS calibration 12:05-12:09 AEDT, TAS 177.0 kt +/- 3, Monte Carlo 5-95% 172-182 kt, wind 305 deg T at 7.6 kt, GPS altitudes 6493/6385/6398 ft, OAT 10-13 C, DA 7350-7650 ft, weight about 730 kg. The write-up path /cursor/stores/bot/coz-2026-12-08/2026-12-08_three_leg_tas.md was not mounted for this run; these are the stated figures.",
+      "fuel_cruise": "Owner: 28 L/h at the pre-glide cruise.",
+      "fuel_idle": "Owner: about 6 L/h on the idle glide."
+    }
+  }
+}
