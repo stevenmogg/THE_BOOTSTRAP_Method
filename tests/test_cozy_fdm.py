@@ -8,11 +8,14 @@ static RPM and the 173 KTAS cruise. FlightGear is not required.
 from __future__ import annotations
 
 import threading
+import xml.etree.ElementTree as ET
 from http.server import ThreadingHTTPServer
 
 import pytest
 
 pytest.importorskip("jsbsim")
+
+import jsbsim
 
 from cozy_live.assumptions import (
     CRUISE_HIGH_OAT_C,
@@ -24,7 +27,12 @@ from cozy_live.assumptions import (
 )
 from cozy_live.client import CozyClient
 from cozy_live.fdm_xml import render_aircraft_xml
-from cozy_live.generate import AIRCRAFT_XML, PROPELLER_XML
+from cozy_live.generate import (
+    AIRCRAFT_XML,
+    ENGINES_DIR,
+    PROPELLER_XML,
+    ensure_stock_engine_link,
+)
 from cozy_live.performance import balanced_level, glide, litres_per_hour, static_rpm, zero_thrust_ld_max
 from cozy_live.plate import blended_metric_actual, load_plate
 from cozy_live.propeller import render_propeller_xml
@@ -33,6 +41,49 @@ from cozy_live.session import CozyModel
 
 # Throttle that holds about 2700 RPM with the tuned prop and BSFC 0.382.
 CRUISE_THROTTLE = 0.86
+
+# Element text JSBSim resolves with FGPropertyValue. output is a write.
+_FCS_READ_TAGS = {"property", "input", "independentVar", "init", "delay", "gain", "min", "max"}
+_DECLARATION_PARENTS = {"flight_control", "system", "autopilot"}
+
+
+def _component_property_name(name: str) -> str:
+    """Match FGFCSComponent::bind. A name with no slash is stored under fcs/."""
+    name = name.strip()
+    if "/" in name:
+        return name
+    return "fcs/" + "".join("-" if ch.isspace() else ch.lower() for ch in name)
+
+
+def _audit_fcs_properties(xml: str) -> tuple[set[str], set[str], dict[str, str | None]]:
+    """fcs/* names the file reads, names FCS components produce, and declarations.
+
+    A declaration is a direct ``<property>`` child of flight_control, system, or
+    autopilot. Component output is the component name plus each ``<output>``.
+    """
+    root = ET.fromstring(xml)
+    parent_of = {child: node for node in root.iter() for child in node}
+    reads: set[str] = set()
+    produced: set[str] = set()
+    declared: dict[str, str | None] = {}
+
+    for node in root.iter():
+        owner = parent_of.get(node)
+        text = (node.text or "").strip()
+        if owner is not None and owner.tag == "channel" and node.get("name"):
+            produced.add(_component_property_name(node.get("name") or ""))
+        if node.tag == "output" and text.startswith("fcs/"):
+            produced.add(text)
+        execute = (node.get("execute") or "").strip()
+        if node.tag == "channel" and execute.startswith("fcs/"):
+            reads.add(execute)
+        if node.tag == "property" and owner is not None and owner.tag in _DECLARATION_PARENTS:
+            if text:
+                declared[text] = node.get("value")
+            continue
+        if node.tag in _FCS_READ_TAGS and text.startswith("fcs/"):
+            reads.add(text)
+    return reads, produced, declared
 
 
 def _isa_dev_c(pressure_alt_ft: float, oat_c: float) -> float:
@@ -50,6 +101,58 @@ def test_committed_xml_matches_generator():
     assert PROPELLER_XML.read_text() == render_propeller_xml(
         plate.prop_m, plate.prop_b, plate.prop_diameter_in
     )
+
+
+def test_generated_fdm_declares_fcs_reads_and_performance_freeze_starts_at_zero(tmp_path):
+    """FlightGear aborts when external reactions read a property that does not exist.
+
+    fcs/performance-freeze is not written by an FCS component, and session.py
+    assigns it only after load. The flight_control section has to declare it
+    so a fresh FGFDMExec already reports 0.
+    """
+    xml = render_aircraft_xml(load_plate())
+    reads, produced, declared = _audit_fcs_properties(xml)
+    assert "fcs/performance-freeze" in reads
+    assert "fcs/performance-freeze" not in produced
+    assert declared["fcs/performance-freeze"] == "0"
+
+    flight_control = ET.fromstring(xml).find("flight_control")
+    assert flight_control is not None
+    first = next(iter(flight_control))
+    assert first.tag == "property"
+    assert (first.text or "").strip() == "fcs/performance-freeze"
+    assert first.get("value") == "0"
+
+    aircraft = tmp_path / "Cozy-III-COZ"
+    aircraft.mkdir()
+    (aircraft / "Cozy-III-COZ.xml").write_text(xml)
+    ensure_stock_engine_link()
+    fdm = jsbsim.FGFDMExec(None)
+    fdm.set_debug_level(0)
+    fdm.set_aircraft_path(str(tmp_path))
+    fdm.set_engine_path(str(ENGINES_DIR))
+    assert fdm.load_model("Cozy-III-COZ")
+
+    catalog = {entry.split()[0] for entry in fdm.get_property_catalog()}
+    # Pilot commands such as fcs/elevator-cmd-norm are tied by JSBSim before the
+    # aircraft file is read. They show up in the catalog without an XML
+    # <property> and without an FCS component writing them. Every other fcs/*
+    # read has to be declared.
+    interface = {name for name in catalog if name.startswith("fcs/")} - produced - set(declared)
+    must_declare = {name for name in reads if name.startswith("fcs/")} - produced - interface
+    assert "fcs/performance-freeze" in must_declare
+    assert "fcs/elevator-cmd-norm" in reads
+    assert "fcs/elevator-cmd-norm" not in must_declare
+    missing = sorted(must_declare - set(declared))
+    assert missing == []
+
+    # The declaration is the only writer. Python has not assigned this property.
+    assert fdm["fcs/performance-freeze"] == 0.0
+    fdm["ic/h-sl-ft"] = 1000.0
+    fdm["ic/vt-kts"] = 90.0
+    fdm["ic/alpha-deg"] = 2.0
+    assert fdm.run_ic()
+    assert fdm["fcs/performance-freeze"] == 0.0
 
 
 def test_best_glide_ratio_near_13_4(model):
