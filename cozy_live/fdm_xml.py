@@ -250,6 +250,7 @@ def render_aircraft_xml(plate: CozyPlate) -> str:
   </propulsion>
 
   <flight_control name="Cozy-III-COZ">
+    <property value="0">fcs/performance-freeze</property>
     <channel name="Pitch">
       <!-- Positive command is stick aft. On this canard that is trailing-edge down. -->
       <summer name="fcs/pitch-sum">
@@ -506,7 +507,8 @@ def render_aircraft_xml(plate: CozyPlate) -> str:
     Performance queries set fcs/performance-freeze to 1. The forces below cancel
     aero, prop, weight and gear loads so airspeed and alpha stay at the initial
     condition while the piston engine and propeller find a torque balance.
-    FlightGear leaves the property at 0, so the aircraft flies normally.
+    The property is declared in flight_control with initial value 0. FlightGear
+    leaves it there, so the aircraft flies normally.
   -->
   <external_reactions>
     <force name="performance-freeze-x" frame="BODY">
